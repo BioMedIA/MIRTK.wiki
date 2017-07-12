@@ -1,7 +1,6 @@
 Note: Throughout, the terms "configuration option" and "parameter" are used interchangeably.
 
-Objective
----------
+# Objective
 
 The MIRTK [registration](https://mirtk.github.io/commands/register.html) command is a generic tool for finding a spatial (spatio-temporal) transformation from one domain to another. The registration problem is hereby formulated as a function minimization problem. The energy function is a weighted sum of individual data terms and regularization terms. A particular choice of energy terms, transformation model, and optimizer, results in different, either well known or otherwise custom, registration algorithms.
 
@@ -30,8 +29,7 @@ number = [ "-" ], { digit }, [ ".", digit, { digit } ].
 The ```term id``` is commonly an acronym in all uppercase letters which corresponds to an enumeration value of the C++ class which implements the respective energy term (e.g., ```NMI```). The ```term prefix``` or ```term name``` is used as prefix for other configuration options associated with this particular energy term. For example, given an energy term named "Cortical surface distance", the "weight" parameter of this term can be set using the configuration option "Cortical surface distance weight". A number of energy terms share some generic configuration option prefixes as alternatives. For example, any of the following configuration options will set the weight of all image dissimilarity terms to the specified value: "Image dissimilarity weight", "Image (dis-)similarity weight", "Image similarity weight".
 
 
-Data Terms
-----------
+# Data Terms
 
 Data terms can be pairwise image (dis-)similarity terms which measure how dissimilar two given images are after transformation. The lower the value, the more similar the images are according to the used image similarity measure. In MR brain image registration and inter-modality registration, the most commonly used metric is Normalized Mutual Information (NMI). Other data terms measure a certain distance between two given point sets such as corresponding fiducial markers or triangulated surface meshes. Groupwise data terms are currently not supported.
 
@@ -50,3 +48,43 @@ The ```PCD``` point set distance measure is a generic data term which measures t
 - ```CSP``` | ```Closest surface point```: Find closest cell (e.g., triangular surface element) point
 - ```RPM``` | ```Robust point match```: Soft assignment of point correspondences
 - ```SM``` | ```Spectral match```: Corresponding point obtained by interpolation of nearest points in the spectral domain. Requires a previous spectral matching of the two given surface meshes.
+
+
+# Parameters
+
+## Parameter: `Foreground region`
+
+Defines target image domain over which to integrate the dissimilarity measure.
+
+This option can take the following (case insensitive) values:
+
+- `Domain`, `Incl. background`
+
+  Evaluate dissimilarity over the entire finite image domain defined by
+  the rectilinear sampling grid of the discrete image, i.e., all voxels.
+
+- `Mask`
+
+  When a target `-mask` is given as argument of the `register` command,
+  evaluate dissimilarity only for those voxels with non-zero mask value.
+  Otherwise, same as `Domain` foreground region, i.e., all voxels.
+
+- `Target`, `Target foreground`, `Excl. target background`
+
+  When both images that are compared by the dissimilarity term are being
+  transformed, e.g., by a symmetric or inverse consistent energy, or none
+  of the images is transformed (not meaningful for registration), then
+  evaluate dissimilarity for `Union` of their foreground regions.
+  Otherwise, evaluate dissimilarity for all voxels which are part of
+  foreground region of the (untransformed) target image.
+
+- `Overlap`, `Intersection`, `Excl. background` (default)
+
+  Evaluate dissimilarity measure for intersection of foreground regions, i.e.,
+  only for voxels which belong to foreground of both input images.
+
+- `Union`
+
+  Evaluate dissimilarity measure for union of foreground regions, i.e., all
+  voxels which belong to foreground region of either image or both.
+  Only voxels which are background in both images are excluded.
